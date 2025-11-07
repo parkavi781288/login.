@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <style>
+    /* Reset and basic styling */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc); /* modern gradient */
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 700px;
+      width: 90%;
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #333;
+    }
+
+    .user-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      word-wrap: break-word;
+    }
+
+    .user-details div {
+      background-color: #e6f2ff;
+      padding: 15px;
+      border-radius: 10px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .user-details div:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .user-details {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Dashboard</h2>
+    <div class="user-details" id="userDetails"></div>
+  </div>
+
+  <script>
+    const userDetailsDiv = document.getElementById('userDetails');
+
+    async function loadUser() {
+      const userEmail = localStorage.getItem('userEmail');
+
+      if (!userEmail) {
+        alert('No user logged in! Redirecting to login.');
+        window.location.href = 'form.html';
+        return;
+      }
+
+      try {
+        const response = await fetch('https://jsonplaceholder.typicode.com/users');
+        const users = await response.json();
+
+        const user = users.find(u => u.email.toLowerCase() === userEmail.toLowerCase());
+
+        if (user) {
+          userDetailsDiv.innerHTML = `
+            <div><strong>Name:</strong> ${user.name}</div>
+            <div><strong>Username:</strong> ${user.username}</div>
+            <div><strong>Email:</strong> ${user.email}</div>
+            <div><strong>Phone:</strong> ${user.phone}</div>
+            <div><strong>Website:</strong> ${user.website}</div>
+            <div><strong>Company:</strong> ${user.company.name}</div>
+            <div><strong>Address:</strong> ${user.address.street}, ${user.address.city}</div>
+          `;
+        }
+
+      } catch (error) {
+        console.error('Error:', error);
+        userDetailsDiv.innerHTML = '<div style="color:red">Failed to load user data.</div>';
+      }
+    }
+
+    loadUser();
+  </script>
+
+</body>
+</html>
